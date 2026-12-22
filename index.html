@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b37"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Live Interpreter · 即時雙語翻譯</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brandmark" aria-hidden="true">↔</span><div><strong>Live Interpreter</strong><small>即時雙語翻譯 · v0.5.0 Beta</small></div></div><button id="theme" class="quiet" aria-label="切換深色模式">◐ 深色</button></header>
+<main>
+<section class="compat" aria-label="瀏覽器相容性">
+<div class="compat-title"><div><strong id="deviceLabel">Chrome 裝置相容性</strong><span id="browserGuide" class="note"></span></div><span id="chromeMark" class="compat-mark"></span></div>
+<div class="compat-grid"><div><small>語音辨識</small><strong id="speechCheck">檢查中</strong></div><div><small>本機翻譯</small><strong id="localCheck">檢查中</strong></div><div><small>網頁來源</small><strong id="secureCheck">檢查中</strong></div></div>
+<p id="compatHint" class="note"></p>
+</section>
+<section class="settings" aria-label="語言與翻譯設定">
+<div class="setting-grid">
+<label>來源語言<select id="source"><option value="vi-VN">越南文 · Tiếng Việt</option><option value="zh-TW">繁體中文</option><option value="en-US">英文 · English</option><option value="ja-JP">日文 · 日本語</option></select></label>
+<button id="swap" class="swap" aria-label="交換來源與目標語言">⇄</button>
+<label>翻譯語言<select id="target"><option value="zh-TW">繁體中文</option><option value="vi-VN">越南文</option><option value="en-US">英文</option><option value="ja-JP">日文</option></select></label>
+<label>翻譯引擎<select id="engine"><option value="local">Chrome 本機翻譯</option><option value="online">MyMemory 免費線上翻譯</option><option value="none">僅語音逐字稿</option></select></label>
+</div>
+<label class="check"><input type="checkbox" id="reconnect" checked> 中斷時自動重連（若反覆要求麥克風權限，可關閉）</label><div id="engineNote" class="note" role="status"></div>
+<div id="consentBox" class="consent" hidden><label><input type="checkbox" id="consent"> 我同意將辨識文字送往 MyMemory 翻譯（匿名免費額度 5,000 字元／日；不適合機密資料）。</label><span id="usage"></span></div>
+<div class="engine-line"><span id="modelState" aria-live="polite">尚未準備翻譯</span><span id="progress" hidden><progress id="bar" max="100"></progress> <span id="waitTime"></span></span><button id="prepare" class="small">準備／重試翻譯</button><button id="cancelPrepare" class="small" hidden>取消等待</button><button id="test" class="small" disabled>測試翻譯</button></div>
+<div id="testResult" class="note" role="status" hidden></div>
+</section>
+<section class="livebar">
+<div class="mic-status"><span class="dot" id="dot"></span><div><strong id="status" role="status">待命</strong><small id="sessionInfo">尚未開始</small></div></div>
+<div class="main-actions"><button id="start" class="primary"><span aria-hidden="true">●</span> 開始聆聽</button><button id="stop" disabled>停止</button><button id="export" class="export" disabled>匯出文稿 ↓</button><button id="dictationToggle" class="quiet-light">備用：鍵盤聽寫</button><button id="liveShareToggle" class="export" aria-expanded="false" aria-controls="liveSharePanel">Live Share</button></div>
+</section>
+<section id="liveSharePanel" class="settings share-panel" hidden aria-label="Live Share 即時字幕共享">
+<div class="share-head"><div><strong>Live Share · 主持端</strong><p class="note">將本頁的實際翻譯文字同步給翻譯人員。觀看端不會開啟麥克風或執行翻譯。</p></div><a href="viewer.html" target="_blank" rel="noopener" class="share-link">開啟觀看端 ↗</a></div>
+<div class="share-summary"><span id="shareStatus" role="status">尚未共享</span><strong id="shareCount">0 台已連線</strong></div>
+<label>共享範圍<select id="shareScope"><option value="both">原文及翻譯（含即時暫譯）</option><option value="target">僅翻譯（含即時暫譯）</option></select></label>
+<label class="check"><input type="checkbox" id="shareConsent"> 我同意向我配對的觀看裝置共享最近 1,000 個句段及之後的字幕、主持端視圖模式與目前可見段落；觀看者可以自行保存內容。</label>
+<p class="note">請將兩台裝置連到同一 Wi-Fi，兩邊使用 Chrome 開啟同一網站。純點對點連線，無訊號伺服器及中繼服務；公司網路可能限制連線。每個觀看端需單獨配對，最多 4 台。</p>
+<div class="share-actions"><button id="createShare" class="primary" disabled>新增觀看裝置</button><button id="stopShare" class="danger" disabled>停止所有共享</button></div>
+<div id="pendingShare" class="pairing" hidden>
+<strong>配對新裝置</strong>
+<label>① 將邀請碼傳給觀看端<textarea id="offerCode" rows="4" readonly placeholder="正在產生邀請碼…"></textarea></label>
+<div class="share-actions"><button id="copyOffer" class="small" disabled>複製邀請碼</button><button id="copyViewerUrl" class="small">複製觀看頁網址</button></div>
+<label>② 將對方的回覆碼貼到這裡<textarea id="answerCode" rows="4" placeholder="貼上觀看端產生的回覆碼"></textarea></label>
+<div class="share-actions"><button id="applyAnswer" class="primary" disabled>③ 確認連線</button><button id="cancelShare" class="small">取消本次配對</button></div>
+</div><p id="shareError" class="note" role="status"></p><div id="sharePeers" class="share-peers"></div>
+</section>
+<section id="dictationPanel" class="settings" hidden>
+<div><strong>系統鍵盤聽寫／手動輸入</strong><p class="note">點一下輸入框，切換至來源語言鍵盤，再使用鍵盤的麥克風圖示聽寫；文字會即時送入暫譯。這不是持續自動收音，聽寫結束後須再次啟動系統聽寫。</p></div>
+<label>聽寫或輸入原文<textarea id="dictationText" rows="3" placeholder="在此使用系統聽寫，或直接輸入、貼上文字"></textarea></label>
+<div class="dictation-actions"><button id="commitDictation" class="primary" disabled>確認句段並繼續</button><button id="closeDictation">結束備用輸入</button></div>
+</section>
+<section class="workspace" aria-label="字幕">
+<div class="toolbar"><div class="seg" role="group" aria-label="字幕模式"><button data-mode="both" aria-pressed="true">雙語</button><button data-mode="target" aria-pressed="false">僅翻譯</button><button data-mode="source" aria-pressed="false">僅原文</button></div>
+<div class="view-actions"><button id="smaller" class="small" aria-label="縮小字幕文字">A−</button><button id="larger" class="small" aria-label="放大字幕文字">A＋</button><label class="check"><input id="autoscroll" type="checkbox" checked> 自動捲動</label><button id="focus" class="small">專注模式</button></div></div>
+<div id="transcript" class="transcript" data-mode="both" tabindex="0">
+<div class="columns pair"><div class="sourceCol" id="sourceHeader">越南文原文</div><div class="targetCol" id="targetHeader">繁體中文翻譯</div></div>
+<div id="empty" class="empty"><div class="empty-icon">〰</div><h1>準備好聆聽了嗎？</h1><p>按下開始聆聽，字幕將隨著發言即時更新。</p></div>
+<div id="rows"></div>
+<div id="draftRow" class="pair draft" hidden><div class="sourceCol"><small class="tag">辨識中</small><div id="draftSource"></div></div><div class="targetCol"><small class="tag">即時暫譯 · 可能修正</small><div id="draftTarget"></div></div></div>
+</div>
+<div class="footbar"><span id="counts">0 個句段 · 尚無文稿</span><div><button id="retryAll" class="small" disabled>補譯未完成句段</button><button id="clear" class="small danger" disabled>清除文稿</button></div></div>
+</section>
+<div id="notice" class="notice" role="status" hidden></div>
+<details><summary>使用說明、相容性及診斷</summary>
+<p>請在 Mac、Windows、Android、iPhone 和 iPad 統一使用最新版 Google Chrome，透過 HTTPS（如 GitHub Pages）或 localhost 開啟。允許麥克風並保持在前景。行動裝置的 Chrome 可能沒有網頁語音辨識能力；若無法辨識，可使用本頁的備用鍵盤聽寫，不必更換瀏覽器。若獨立視窗不支援語音辨識，請回 Chrome 分頁。</p>
+<p>Chrome 本機翻譯不傳送翻譯文字；MyMemory 會接收原文，只有明確同意才會啟用。瀏覽器語音辨識或系統鍵盤聽寫可能使用 Google／Apple 線上服務。請先獲得發言者同意，勿處理未獲授權的機密資料。</p>
+<p>不錄製音檔、不建立帳號、無資料庫、無自建後端、不會自動儲存文稿。Live Share 只會在你主動同意並完成逐台配對後向觀看端傳送字幕文字。離開或重新整理即可能遺失，請定期匯出。程式圖示與靜態檔可被瀏覽器快取；非完整離線工具。</p>
+<p id="capabilities"></p><button id="diag" class="small">複製診斷資訊（不含文稿）</button><pre id="logs"></pre>
+</details>
+</main>
+<dialog id="exportDialog">
+<form id="exportForm"><div class="dialoghead"><h2>匯出翻譯文稿</h2><button id="closeExport" type="button" aria-label="關閉">✕</button></div>
+<label>檔案名稱<input id="filename" required maxlength="100"></label>
+<label>檔案格式<select id="format"><option value="docx">Word 文件（.docx）</option><option value="txt">純文字（.txt）</option><option value="csv">表格（.csv）</option><option value="srt">字幕（.srt，時間為估算）</option></select></label>
+<label>匯出內容<select id="exportContent"><option value="both">原文與翻譯</option><option value="target">僅翻譯</option><option value="source">僅原文</option></select></label>
+<label class="check"><input id="timestamps" type="checkbox" checked> 包含時間戳記（SRT 固定包含）</label>
+<label class="check"><input id="includeDraft" type="checkbox" checked> 包含尚未確認的即時字幕（標註暫定）</label>
+<p class="note">iPad 可透過分享選單「儲存到檔案」，或使用下載。匯出不會清除文稿；尚未完成翻譯的句段會加上標記。</p>
+<div class="dialogactions"><button type="button" id="shareExport">分享／儲存到檔案</button><button type="submit" class="primary">下載檔案</button></div></form>
+</dialog>
+<script src="export.js" defer></script><script src="app.js" defer></script><script src="share-common.js" defer></script><script src="share-host.js" defer></script>
+</body></html>

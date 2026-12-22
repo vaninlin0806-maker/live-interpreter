@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#173b37"><title>Live Interpreter · Live Share 觀看端</title><link rel="stylesheet" href="style.css"></head>
+<body><header class="top"><div class="brand"><span class="brandmark" aria-hidden="true">↔</span><div><strong>Live Share</strong><small>即時字幕觀看端 · v0.5.0 Beta</small></div></div><button id="viewerTheme" class="quiet">◐ 深色</button></header>
+<main id="viewerMain" class="viewer-main">
+<section id="viewerConnect" class="settings share-connect">
+<div><strong>加入主持端的字幕共享</strong><p class="note">這個頁面只接收文字，不需要允許麥克風或重新翻譯。請與主持端使用相同 Wi-Fi 和 Chrome；配對碼僅透過可信任的管道交換。</p></div>
+<label>① 貼上主持人的邀請碼<textarea id="viewerOffer" rows="4" placeholder="貼上邀請碼"></textarea></label>
+<div class="share-actions"><button id="viewerAccept" class="primary">② 產生回覆碼</button><a href="index.html" class="share-link">回到主持端</a></div>
+<div id="viewerAnswerBox" hidden><label>③ 將回覆碼傳回主持人<textarea id="viewerAnswer" rows="4" readonly></textarea></label><button id="viewerCopy" class="small">複製回覆碼</button><p class="note">請等待主持人確認連線。若未成功，請確認同一 Wi-Fi 或重新配對。</p></div>
+</section>
+<section class="livebar"><div class="mic-status"><span id="viewerDot" class="dot"></span><div><strong id="viewerStatus" role="status">尚未配對</strong><small id="viewerLast">尚未同步字幕</small></div></div><div class="share-actions"><button id="viewerDisconnect" class="danger" disabled>離開共享</button></div></section>
+<section class="workspace"><div class="viewer-toolbar"><label class="check"><input type="checkbox" id="viewerFollow" checked> 跟隨主持端的字幕模式與可見段落</label><div class="view-actions"><select id="viewerMode" aria-label="字幕顯示模式" disabled><option value="both">雙語</option><option value="target">僅翻譯</option><option value="source">僅原文</option></select><button id="viewerSmaller" class="small">A−</button><button id="viewerLarger" class="small">A＋</button></div></div>
+<div class="viewer-meta"><span id="hostView">尚未收到主持端畫面</span><span id="viewerScope"></span></div>
+<div id="viewerTranscript" class="transcript viewer-transcript" data-mode="both" tabindex="0"><div class="columns pair"><div class="sourceCol" id="viewerSourceHeader">原文</div><div class="targetCol" id="viewerTargetHeader">翻譯</div></div>
+<div id="viewerEmpty" class="empty"><h1>等待主持端字幕</h1><p>配對完成後，原文與實際翻譯結果會出現在這裡。</p></div><div id="viewerRows"></div><div id="viewerDraft" class="pair draft" hidden><div class="sourceCol"><small class="tag">辨識中</small><div id="viewerDraftSource" class="viewer-draft-source"></div></div><div class="targetCol"><small class="tag">即時暫譯 · 可能修正</small><div id="viewerDraftTarget" class="viewer-draft-target"></div></div></div></div></section>
+<p class="note">觀看端只保留當前頁面的字幕。主持端的可見段落代表畫面位置，不代表主持人已閱讀或理解。離開共享會清除本頁收到的文字。</p>
+</main><script src="share-common.js" defer></script><script src="viewer.js" defer></script></body></html>
