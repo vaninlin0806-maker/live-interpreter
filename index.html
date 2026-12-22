@@ -8,24 +8,23 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top"><div class="brand"><span class="brandmark" aria-hidden="true">↔</span><div><strong>Live Interpreter</strong><small>即時雙語翻譯 · v0.5.0 Beta</small></div></div><button id="theme" class="quiet" aria-label="切換深色模式">◐ 深色</button></header>
+<header class="top"><div class="brand"><span class="brandmark" aria-hidden="true">↔</span><div><strong>Live Interpreter</strong><small>即時雙語翻譯 · v0.5.1 Beta</small></div></div><button id="theme" class="quiet" aria-label="切換深色模式">◐ 深色</button></header>
 <main>
-<section class="compat" aria-label="瀏覽器相容性">
+<details><summary>裝置相容性</summary><section class="compat" aria-label="瀏覽器相容性">
 <div class="compat-title"><div><strong id="deviceLabel">Chrome 裝置相容性</strong><span id="browserGuide" class="note"></span></div><span id="chromeMark" class="compat-mark"></span></div>
 <div class="compat-grid"><div><small>語音辨識</small><strong id="speechCheck">檢查中</strong></div><div><small>本機翻譯</small><strong id="localCheck">檢查中</strong></div><div><small>網頁來源</small><strong id="secureCheck">檢查中</strong></div></div>
 <p id="compatHint" class="note"></p>
-</section>
+</section></details>
 <section class="settings" aria-label="語言與翻譯設定">
 <div class="setting-grid">
 <label>來源語言<select id="source"><option value="vi-VN">越南文 · Tiếng Việt</option><option value="zh-TW">繁體中文</option><option value="en-US">英文 · English</option><option value="ja-JP">日文 · 日本語</option></select></label>
 <button id="swap" class="swap" aria-label="交換來源與目標語言">⇄</button>
 <label>翻譯語言<select id="target"><option value="zh-TW">繁體中文</option><option value="vi-VN">越南文</option><option value="en-US">英文</option><option value="ja-JP">日文</option></select></label>
-<label>翻譯引擎<select id="engine"><option value="local">Chrome 本機翻譯</option><option value="online">MyMemory 免費線上翻譯</option><option value="none">僅語音逐字稿</option></select></label>
-</div>
+</div><details style="padding:8px 0;border:0"><summary>進階設定與翻譯引擎</summary><label>翻譯引擎<select id="engine"><option value="local">Chrome 本機翻譯</option><option value="online">MyMemory 免費線上翻譯</option><option value="none">僅語音逐字稿</option></select></label>
 <label class="check"><input type="checkbox" id="reconnect" checked> 中斷時自動重連（若反覆要求麥克風權限，可關閉）</label><div id="engineNote" class="note" role="status"></div>
 <div id="consentBox" class="consent" hidden><label><input type="checkbox" id="consent"> 我同意將辨識文字送往 MyMemory 翻譯（匿名免費額度 5,000 字元／日；不適合機密資料）。</label><span id="usage"></span></div>
 <div class="engine-line"><span id="modelState" aria-live="polite">尚未準備翻譯</span><span id="progress" hidden><progress id="bar" max="100"></progress> <span id="waitTime"></span></span><button id="prepare" class="small">準備／重試翻譯</button><button id="cancelPrepare" class="small" hidden>取消等待</button><button id="test" class="small" disabled>測試翻譯</button></div>
-<div id="testResult" class="note" role="status" hidden></div>
+<div id="testResult" class="note" role="status" hidden></div></details><p id="localWarning" class="note" hidden>此裝置不支援 Chrome 本機翻譯。可先記錄原文，或在進階設定選擇線上翻譯。</p>
 </section>
 <section class="livebar">
 <div class="mic-status"><span class="dot" id="dot"></span><div><strong id="status" role="status">待命</strong><small id="sessionInfo">尚未開始</small></div></div>
@@ -80,5 +79,5 @@
 <p class="note">iPad 可透過分享選單「儲存到檔案」，或使用下載。匯出不會清除文稿；尚未完成翻譯的句段會加上標記。</p>
 <div class="dialogactions"><button type="button" id="shareExport">分享／儲存到檔案</button><button type="submit" class="primary">下載檔案</button></div></form>
 </dialog>
-<script src="export.js" defer></script><script src="app.js" defer></script><script src="share-common.js" defer></script><script src="share-host.js" defer></script>
+<script>document.getElementById("localWarning").hidden=!!window.Translator;</script><script src="export.js" defer></script><script src="app.js" defer></script><script src="share-common.js" defer></script><script src="share-host.js" defer></script>
 </body></html>
