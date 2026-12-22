@@ -19,8 +19,8 @@ function updateCompat(){
  $("browserGuide").textContent=device.chrome?"已使用建議瀏覽器":device.standalone?"若無法聆聽，請回 Chrome 分頁使用":"所有裝置統一建議使用最新版 Google Chrome；其他瀏覽器不強制封鎖。";
  $("speechCheck").textContent=speechState;$("localCheck").textContent=localState;
  $("secureCheck").textContent=window.isSecureContext&&location.protocol!=="file:"?"安全來源":"請使用 HTTPS";
- $("compatHint").textContent=device.appleMobile?"iPhone／iPad 的 Chrome 網頁語音辨識仍需實機確認。若無法自動聆聽，使用「備用：鍵盤聽寫」；本機翻譯不可用時可經同意使用免費線上翻譯。":!SR?"本瀏覽器無法自動聆聽，仍可使用備用鍵盤聽寫或輸入文字。":"優先使用 Chrome 本機翻譯；裝置不支援時可選免費線上翻譯，須先同意。";
- $("capabilities").textContent=device.device+"｜"+(device.chrome?"Chrome":"非 Chrome／未確認")+"｜語音："+speechState+"｜本機翻譯："+localState+"｜安全來源："+$("secureCheck").textContent+"｜版本 v0.5.0";
+ $("compatHint").textContent=device.appleMobile?"若本機翻譯不可用，可在進階設定選擇免費線上翻譯或僅原文。":!SR?"本瀏覽器無法自動聆聽，仍可使用備用鍵盤聽寫或輸入文字。":"優先使用 Chrome 本機翻譯；裝置不支援時可選免費線上翻譯，須先同意。";
+ $("capabilities").textContent=device.device+"｜"+(device.chrome?"Chrome":"非 Chrome／未確認")+"｜語音："+speechState+"｜本機翻譯："+localState+"｜安全來源："+$("secureCheck").textContent+"｜版本 v0.5.1";
 }
 const langs={"vi-VN":"vi","zh-TW":"zh-Hant","en-US":"en","ja-JP":"ja"}, names={"vi-VN":"越南文","zh-TW":"繁體中文","en-US":"英文","ja-JP":"日文"};
 const onlineLang={"vi-VN":"vi-VN","zh-TW":"zh-TW","en-US":"en-US","ja-JP":"ja-JP"};
@@ -51,8 +51,7 @@ function noteEngine(){const token=++availabilityToken;const c=config();localStat
  $("engineNote").textContent=c.engine==="local"?(window.Translator?"文字在 Chrome 本機翻譯。首次使用可能需下載模型。":"此瀏覽器沒有 Chrome Translator API。可選 MyMemory 或僅原文。"):c.engine==="online"?"線上翻譯須先勾選同意；速度及可用額度由第三方服務決定。":"僅辨識原文，不執行翻譯。";
  modelStatus(c.from===c.to?"相同語言，直接保留原文":c.engine==="none"?"逐字稿模式":c.engine==="online"?($("consent").checked?(blockedOnline?"免費額度已停止":"線上翻譯已獲同意"):"等待同意線上翻譯"):models.has(pair(c))?"本機模型已就緒":modelJob?"正在準備模型":"點擊準備模型或直接開始聆聽");controls();
  if(c.engine==="local"&&c.from!==c.to&&window.Translator?.availability&&!models.has(pair(c))&&!modelJob){Promise.resolve().then(()=>window.Translator.availability({sourceLanguage:langs[c.from],targetLanguage:langs[c.to]})).then(a=>{if(token!==availabilityToken||modelJob||models.has(pair(c)))return;const message={available:"語言套件可用，點擊準備模型",downloadable:"需要下載語言套件，點擊準備模型",downloading:"Chrome 正在下載套件，可點擊準備模型",unavailable:"裝置或語言組合不支援本機翻譯"}[a];if(message){modelStatus(message);localState=a==="available"?"語言套件可用":a==="downloadable"?"待下載語言套件":a==="downloading"?"套件下載中":a==="unavailable"?"語言組合或裝置不支援":"偵測到介面";updateCompat()}
- if(a==="unavailable"&&autoEngine&&!active&&!rec&&!dictating){autoEngine=false;$("engine").value="online";noteEngine();localState="語言組合或裝置不支援";updateCompat();notice("Chrome 本機翻譯不可用，已選擇免費線上模式；須勾選同意才會傳送文字。")}
- }).catch(()=>{})}
+  }).catch(()=>{})}
 }
 function timeout(p,ms,ctl){return new Promise((resolve,reject)=>{let timer=setTimeout(()=>{ctl?.abort();reject(new Error("等待逾時"))},ms);Promise.resolve(p).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})})}
 function cancelModel(msg="已取消模型等待，可重新準備"){if(!modelJob)return;const j=modelJob;modelJob=null;j.ctl.abort();clearInterval(modelClock);$("progress").hidden=true;modelStatus(msg);log("模型等待已取消");controls()}
@@ -144,7 +143,7 @@ function releaseWake(){if(wake){wake.release().catch(()=>{});wake=null}}
 function stopListening(message="已停止",fatal=false){active=false;clearTimeout(restartTimer);restartTimer=null;clearInterval(watchdog);releaseWake();status(message);if(rec){const r=rec;allowFinalUntilEnd=!fatal;try{fatal?r.abort():r.stop()}catch{}setTimeout(()=>{if(rec===r&&!active){preserveDraft();rec=null;allowFinalUntilEnd=false;controls()}},1800)}else preserveDraft();controls()}
 function scheduleRestart(reason,delay){
  if(!active)return;
- if(device.appleMobile&&!speechVerified){speechState="未收到語音文字";updateCompat();stopListening("已暫停自動重連");notice("iPhone／iPad 的 Chrome 尚未驗證連續辨識。請確認麥克風權限後手動重試，或使用備用鍵盤聽寫。");return}
+ if(device.appleMobile&&!speechVerified){speechState="未收到語音文字";updateCompat();stopListening("已暫停自動重連");notice("尚未收到語音文字。請確認麥克風權限後手動重試，或使用備用鍵盤聽寫。");return}
  if(!$("reconnect").checked){stopListening("已中斷，請手動重新開始");return}
  if(micState==="denied"||micState==="prompt"||quickFailures>=3){stopListening("已暫停自動重連");notice("瀏覽器可能需要重新授權麥克風，或連續啟動失敗。請設定網站權限後手動開始。");return}
  status("辨識中斷，準備重連","wait");log("排定重連："+reason);
@@ -184,7 +183,7 @@ function forceRestart(reason){if(!active||!rec)return;const r=rec;log("看門狗
 function startListening(){
  if(active||rec||dictating||!SR)return;if(location.protocol==="file:"||!isSecureContext){notice("請改用 HTTPS 或 localhost 開啟，此處無法可靠管理麥克風權限。");return}
  if(micState==="denied"){notice("網站麥克風權限為拒絕，請先到瀏覽器網站設定允許。");return}
- current=config();if(current.engine==="online"&&!$("consent").checked)notice("未同意線上翻譯，先記錄原文。停止後可切換設定並補譯。");else notice("");
+ current=config();if(current.engine==="online"&&!$("consent").checked)notice("未同意線上翻譯，先記錄原文。停止後可切換設定並補譯。");else if(current.engine==="local"&&!window.Translator&&current.from!==current.to)notice("此裝置不支援 Chrome 本機翻譯，目前僅記錄原文。可停止後至進階設定選擇線上翻譯。");else notice("");
  active=true;speechVerified=false;speechState="啟動中";updateCompat();reconnects=0;quickFailures=0;lastFinalAt=Date.now();status("正在啟動麥克風","wait");controls();
  if(current.engine==="local")prepareModel(current);
  beginRecognition();if(!active)return;requestWake();checkMic();
@@ -232,7 +231,7 @@ $("shareExport").onclick=async()=>{const data=makeExport();if(!data)return;try{c
 window.addEventListener("beforeunload",e=>{if((records.length||draft)&&exportedRevision!==revision){e.preventDefault();e.returnValue=""}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&active){requestWake();checkMic();if(!rec&&!restartTimer)scheduleRestart("重新回到前景",1000)}});
 $("diag").onclick=async()=>{const text=$("capabilities").textContent+"\n"+logs.join("\n");try{await navigator.clipboard.writeText(text);notice("已複製診斷資訊（無逐字稿）。")}catch{notice("無法複製；可展開並手動選取診斷資訊。")}};
-if(!window.Translator){$("engine").value="online";autoEngine=false;}
+
 updateCompat();
 if(!SR)notice("本裝置的瀏覽器未提供網頁語音辨識，請使用最新版 Chrome 或本頁備用鍵盤聽寫。");else if(location.protocol==="file:")notice("直接開啟 HTML 容易反覆詢問麥克風權限，請使用 HTTPS 或 localhost。");
 checkMic();noteEngine();log("網頁已載入");
