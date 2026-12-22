@@ -1,0 +1,7 @@
+import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+import * as OpenCC from "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/+esm";
+env.allowLocalModels=false;env.useBrowserCache=true;env.backends.onnx.wasm.numThreads=1;
+const traditional=OpenCC.Converter({from:"cn",to:"twp"});
+let model=null,name="",chain=Promise.resolve();
+async function run(id,text){if(name!==id){if(model)await model.dispose();model=null;name="";model=await pipeline("translation",id,{device:"wasm",dtype:"q8",progress_callback:p=>self.postMessage({progress:p,stage:id})});name=id;}if(text===null)return;const out=await model(text,{max_new_tokens:128,num_beams:1});return out[0].translation_text;}
+self.onmessage=({data:m})=>{chain=chain.then(async()=>{try{const from=m.from,to=m.to;if(to!=="zh-Hant"||!["vi","en"].includes(from))throw Error("此實驗僅支援越南文／英文轉繁體中文");let result;if(m.type==="load"){await run(from==="vi"?"Xenova/opus-mt-vi-en":"Xenova/opus-mt-en-zh",null);}else{let t=m.text;if(from==="vi")t=await run("Xenova/opus-mt-vi-en",t);result=traditional(await run("Xenova/opus-mt-en-zh",t));}self.postMessage({id:m.id,ok:true,result});}catch(e){self.postMessage({id:m.id,ok:false,error:String(e.message||e)})}});};
