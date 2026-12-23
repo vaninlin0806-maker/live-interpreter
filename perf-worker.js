@@ -1,0 +1,9 @@
+import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+import * as OpenCC from "https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/+esm";
+env.allowLocalModels=false;env.useBrowserCache=true;env.backends.onnx.wasm.numThreads=1;
+const cc=OpenCC.Converter({from:"cn",to:"twp"}), models=new Map();
+let chain=Promise.resolve(),route=null,keep=false;
+const ids={vi:["Xenova/opus-mt-vi-en","Xenova/opus-mt-en-zh"],en:["Xenova/opus-mt-en-zh"]};
+async function clear(){for(const m of models.values())await m.dispose();models.clear();}
+async function get(id){if(models.has(id))return models.get(id);if(!keep)await clear();const m=await pipeline("translation",id,{device:"wasm",dtype:"q8",progress_callback:p=>self.postMessage({progress:p,stage:id})});models.set(id,m);return m;}
+self.onmessage=({data:m})=>{chain=chain.then(async()=>{try{let start=performance.now();if(m.type==="prepare"){await clear();route=ids[m.lang];keep=m.keep;if(!route)throw Error("不支援語言");for(const id of keep?route:route.slice(0,1))await get(id);self.postMessage({id:m.id,ok:true,load:performance.now()-start});return;}if(!route)throw Error("請先準備模型");let t=m.text,steps=[];for(const id of route){let a=performance.now();const model=await get(id);let b=performance.now();const out=await model(t,{max_new_tokens:128,num_beams:m.beams,no_repeat_ngram_size:3});t=out[0].translation_text;steps.push({id,load:b-a,infer:performance.now()-b,text:t});}self.postMessage({id:m.id,ok:true,result:cc(t),steps,total:performance.now()-start});}catch(e){self.postMessage({id:m.id,ok:false,error:String(e.message||e)});}});};
