@@ -1,0 +1,4 @@
+import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2";
+env.allowLocalModels=false;env.useBrowserCache=true;env.backends.onnx.wasm.numThreads=1;
+let model;
+self.onmessage=async({data:m})=>{try{if(m.type==="prepare"){model=await pipeline("automatic-speech-recognition","Xenova/whisper-base",{device:"wasm",dtype:"q8",progress_callback:p=>postMessage({type:"progress",status:p.status,percent:p.progress})});postMessage({type:"ready"});return}const t=performance.now();const result=await model(m.audio,{language:m.lang,task:"transcribe",return_timestamps:false});postMessage({type:"result",text:result.text,ms:performance.now()-t});}catch(e){postMessage({type:"error",message:String(e.message||e)})}};
